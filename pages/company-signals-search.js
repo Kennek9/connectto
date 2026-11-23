@@ -1,4 +1,5 @@
 import { companySources } from "../evidence.js";
+import { PREVIOUS_AS_OF } from "../data.js";
 import { renderSourceLedger } from "./evidence.js";
 import {
   AS_OF,
@@ -160,7 +161,7 @@ export function renderCompanyRecordState(company) {
   const recordState = companyRecordState(company);
   if (!recordState) return "";
   const text = company.rankingReview?.rationale || ({ archived: "Archived record", "stage-conflict": "Stage conflict under review" }[recordState] || "Eligibility under review.");
-  return `<aside class="record-state record-state--${recordState}" role="status"><p>${escapeHtml(text)}</p><a class="text-link" href="?view=archive&stage=${company.historicalRanking?.stageId || company.stageId || "seed"}">Previous edition ${arrowIcon()}</a></aside>`;
+  return `<aside class="record-state record-state--${recordState}" role="status"><p>${escapeHtml(text)}</p><a class="text-link" href="?view=archive&stage=${company.historicalRanking?.stageId || company.stageId || "seed"}&edition=${company.historicalRanking?.date || PREVIOUS_AS_OF}">Previous edition ${arrowIcon()}</a></aside>`;
 }
 
 
@@ -183,7 +184,7 @@ function renderCompanyProfile(company) {
     ["Business model", companyProfile(company).businessModel],
     ["Region", company.region],
   ].filter(([, value]) => value && value !== "Not publicly observed" && (!Array.isArray(value) || value.length));
-  return `<section class="company-profile-block" aria-labelledby="company-profile-title"><h2 id="company-profile-title">At a glance</h2><dl>${values.map(([label, value]) => `<div><dt>${escapeHtml(label)}</dt><dd>${Array.isArray(value) ? value.map(escapeHtml).join("<br>") : escapeHtml(value)}</dd></div>`).join("")}</dl></section><section class="research-record"><h3>Research record</h3><p><a href="#sources">${sources.length} sources</a></p><p>Checked ${formatDate(company.refresh.checkedAt || AS_OF)}</p><p>Ranking ${formatDate(AS_OF)}</p><a class="text-link" href="${base}evidence/${company.id}.json" download="${company.id}-evidence.json">Download evidence ${arrowIcon()}</a><button id="rank-audit-trigger" class="text-link" type="button" data-action="open-rank-audit" data-company="${company.id}">${company.selected ? `Rank #${company.editorialRank}` : "Selection review"} ${arrowIcon()}</button></section>`;
+  return `<section class="company-profile-block" aria-labelledby="company-profile-title"><h2 id="company-profile-title">At a glance</h2><dl>${values.map(([label, value]) => `<div><dt>${escapeHtml(label)}</dt><dd>${Array.isArray(value) ? value.map(escapeHtml).join("<br>") : escapeHtml(value)}</dd></div>`).join("")}</dl></section><section class="research-record"><h3>Research record</h3><p><a href="#sources">${sources.length} sources</a></p><p>Latest update ${formatDate(company.refresh.checkedAt || AS_OF)}</p><p>Ranking ${formatDate(AS_OF)}</p><a class="text-link" href="${base}evidence/${company.id}.json" download="${company.id}-evidence.json">Download evidence ${arrowIcon()}</a><button id="rank-audit-trigger" class="text-link" type="button" data-action="open-rank-audit" data-company="${company.id}">${company.selected ? `Rank #${company.editorialRank}` : "Selection review"} ${arrowIcon()}</button></section>`;
 }
 
 function renderCompanyGaps(company) {
@@ -204,7 +205,7 @@ function renderCompanyFigures(company) {
   const names = founderRecords(company).map(person => person.name);
   const founders = names.length ? `${names.slice(0, 3).map(escapeHtml).join(", ")}${names.length > 3 ? ` +${names.length - 3}` : ""}` : "Not publicly observed";
   return `<dl class="company-figures">
-    <div><dt>Latest round</dt><dd class="figure-lead${amountSizeClass(company.funding.amount)}">${escapeHtml(company.funding.amount)}</dd></div>
+    <div><dt>Ranking round</dt><dd class="figure-lead${amountSizeClass(company.funding.amount)}">${escapeHtml(company.funding.amount)}</dd></div>
     <div><dt>Round</dt><dd>${escapeHtml(company.funding.stage)}</dd></div>
     <div><dt>Announced</dt><dd>${formatDate(company.funding.date)}</dd></div>
     <div><dt>Founders</dt><dd>${founders}</dd></div>
@@ -271,7 +272,7 @@ export function renderEvidenceDrawer(drawer) {
 
 function renderCompanyAssessment(company) {
   const previous = company.historicalRanking;
-  const history = previous ? `<p class="rank-history"><a href="?view=archive&stage=${previous.stageId}#archive-${company.id}">${formatDate(previous.date)} · ${escapeHtml(previous.stage)} #${previous.rank}</a></p>` : `<p class="rank-history">First appearance in Top Seed.</p>`;
+  const history = previous ? `<p class="rank-history"><a href="?view=archive&stage=${previous.stageId}&edition=${previous.date}#archive-${company.id}">${formatDate(previous.date)} · ${escapeHtml(previous.stage)} #${previous.rank}</a></p>` : `<p class="rank-history">${company.previouslyTracked ? "Not ranked in the previous edition." : "First appearance in Top Seed."}</p>`;
   return `<section class="company-section ranking-assessment" aria-labelledby="assessment-title"><h2 id="assessment-title">${company.selected ? `#${company.editorialRank} in ${escapeHtml(company.stage)}` : "Selection review"} · ${formatDate(AS_OF)}</h2>${company.selected ? `<p class="assessment-copy">${escapeHtml(company.rankingReview.rationale)}</p>` : ""}${history}${company.rankingCorrection ? `<p class="ranking-correction">${escapeHtml(company.rankingCorrection.note)} ${sourceLink(company.rankingCorrection.source, "Correction source")}</p>` : ""}<button id="assessment-evidence" class="text-link" type="button" data-action="open-rank-audit" data-company="${company.id}">Review ranking evidence ${arrowIcon()}</button></section>`;
 }
 

@@ -6,8 +6,10 @@ import { ENRICHED_SEED_IDS, SEED_TOP20_RESEARCH } from "./seed-top20-research.js
 
 import { EDITION_DATE, applyEdition, adaptEditionCandidate, editionStages } from "./edition.js";
 import { EDITION_CANDIDATES } from "./edition-candidates.js";
+import { INITIAL_REVIEW_DATE, NOVEMBER_DATE, PREVIOUS_EDITION_DATE, NOVEMBER_CANDIDATES, applyNovemberEdition } from "./november-edition.js";
 export const HISTORICAL_AS_OF = CANONICAL_AS_OF;
-export const AS_OF = EDITION_DATE;
+export const PREVIOUS_AS_OF = PREVIOUS_EDITION_DATE;
+export const AS_OF = NOVEMBER_DATE;
 export { COHORT_METADATA, ENRICHED_SEED_IDS };
 
 const cohortById = new Map(COHORT_METADATA.map((cohort) => [cohort.id, cohort]));
@@ -430,14 +432,18 @@ const stageIndex = new Map(HISTORICAL_STAGE_ORDER.map((stage, index) => [stage.i
 export const SNAPSHOT_COMPANIES = CANONICAL_COMPANIES.map(adaptCompany).map(enrichCompany).sort((a, b) => stageIndex.get(a.stageId) - stageIndex.get(b.stageId) || a.editorialRank - b.editorialRank);
 export const REFRESHED_COMPANIES = SNAPSHOT_COMPANIES.map(applyRefresh);
 const snapshotById = new Map(SNAPSHOT_COMPANIES.map(company => [company.id, company]));
-export const COMPANIES = [...REFRESHED_COMPANIES, ...EDITION_CANDIDATES.map(record => adaptEditionCandidate(record, adaptCompany))]
+export const OCTOBER_COMPANIES = [...REFRESHED_COMPANIES, ...EDITION_CANDIDATES.map(record => adaptEditionCandidate(record, adaptCompany))]
   .map(company => applyEdition(company, snapshotById.get(company.id)));
-export const STAGE_ORDER = [...editionStages(COMPANIES), HISTORICAL_STAGE_ORDER.at(-1)];
+export const COMPANIES = applyNovemberEdition(OCTOBER_COMPANIES, NOVEMBER_CANDIDATES.map(record => adaptEditionCandidate(record, adaptCompany, record.reviewedAt || INITIAL_REVIEW_DATE)));
+export const STAGE_ORDER = [...editionStages(COMPANIES).map(stage => ({
+  ...stage, cutoffDate: AS_OF,
+  poolNote: "This edition reviews the previous candidate set and newly discovered candidates. It is not a census of all eligible AI companies.",
+})), HISTORICAL_STAGE_ORDER.at(-1)];
 export const COMPANY_BY_ID = Object.fromEntries(COMPANIES.map((item) => [item.id, item]));
 
 export function disclosedMillions(value) {
   const text = String(value || "");
-  if (!text || /undisclosed|combined|total capital/i.test(text)) return null;
+  if (!text || /[€£]|\b(?:EUR|GBP)\b|undisclosed|combined|total capital|up to|more than|at least|less than|[<>~]/i.test(text)) return null;
   const match = text.replace(/,/g, "").match(/(?:USD\s*|[$€£])\s*(\d+(?:\.\d+)?)\s*(B|M|K)?/i);
   if (!match) return null;
   const amount = Number(match[1]) * ({ b: 1000, m: 1, k: 0.001 }[String(match[2] || "").toLowerCase()] || 1);

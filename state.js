@@ -23,12 +23,13 @@ export const CATEGORY_OPTIONS = [
   "Vertical Applications",
   "AI Science, Biotech & Healthcare",
 ];
-export const SORT_OPTIONS = { rank: "Editorial rank", amount: "Round size", recent: "Latest named round", name: "Company A–Z" };
+export const SORT_OPTIONS = { rank: "Editorial rank", amount: "Comparable USD round size", recent: "Latest named round", name: "Company A–Z" };
 
 export const LENS_IDS = ["overview", "business", "capital", "traction", "technology", "team-network"];
 
 export const state = {
   view: "ranking",
+  archiveEdition: "2026-08-22",
   stage: "seed",
   query: "",
   category: "all",
@@ -75,9 +76,11 @@ export function signalUrl(company, eventItem) {
 export function parseUrl() {
   const url = new URL(window.location.href);
   const pathCompany = url.pathname.match(/\/companies\/([^/]+)\/(?:index\.html)?$/)?.[1];
-  const requestedView = url.searchParams.get("view") || (pathCompany ? "company" : url.pathname.includes("/editions/2026-08-22/") ? "archive" : null);
+  const archivedPath = url.pathname.match(/\/editions\/(2026-08-22|2026-10-10)\//)?.[1];
+  const requestedView = url.searchParams.get("view") || (pathCompany ? "company" : archivedPath ? "archive" : null);
   const requestedStage = url.searchParams.get("stage");
   state.view = PUBLIC_VIEW_IDS.includes(requestedView) ? requestedView : "ranking";
+  state.archiveEdition = (url.searchParams.get("edition") || archivedPath) === "2026-10-10" ? "2026-10-10" : "2026-08-22";
   state.stage = isPublicStage(requestedStage) ? requestedStage : "seed";
   state.query = url.searchParams.get("q") || "";
   state.category = CATEGORY_OPTIONS.includes(url.searchParams.get("category")) ? url.searchParams.get("category") : "all";
@@ -114,6 +117,7 @@ export function updateUrl(push = true) {
   if (["ranking", "archive"].includes(state.view)) {
     url.searchParams.set("view", state.view);
     url.searchParams.set("stage", state.stage);
+    if (state.view === "archive" && state.archiveEdition === "2026-10-10") url.searchParams.set("edition", state.archiveEdition);
     if (state.query) url.searchParams.set("q", state.query);
     if (state.category !== "all") url.searchParams.set("category", state.category);
     if (state.productForm !== "all") url.searchParams.set("form", state.productForm);

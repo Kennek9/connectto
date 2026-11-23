@@ -44,7 +44,7 @@ export function eventAgeDays(eventItem) {
   const date = String(eventItem?.date || "");
   const parseValue = /^\d{4}-\d{2}$/.test(date) ? `${date}-01` : /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : "";
   if (!parseValue) return null;
-  return Math.max(0, (Date.parse(`${REFRESH_DATE}T00:00:00Z`) - Date.parse(`${parseValue}T00:00:00Z`)) / 86400000);
+  return Math.max(0, (Date.parse(`${AS_OF}T00:00:00Z`) - Date.parse(`${parseValue}T00:00:00Z`)) / 86400000);
 }
 
 export function stageCompanies(stageId = "seed") {

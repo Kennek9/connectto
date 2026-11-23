@@ -18,7 +18,7 @@ try {
   assert.ok(filtered.length > 0 && filtered.length < 50);
   assert.ok(filtered.every(company => company.region === "Europe" && company.productForm === "Software"));
   assert.deepEqual(filtered.map(company => company.name), filtered.map(company => company.name).sort((a, b) => a.localeCompare(b)));
-  assert.equal(filtered.find(company => company.id === "gradium").editorialRank, 6, "Display sorting must not renumber the edition");
+  assert.equal(filtered.find(company => company.id === "gradium").editorialRank, 5, "Display sorting must not renumber the edition");
   state.query = "Gradium";
   updateUrl(false);
   assert.equal(new URL(browser.location.href).searchParams.get("region"), "Europe", "Typing must preserve advanced filters");
@@ -26,7 +26,7 @@ try {
   assert.equal(new URL(browser.location.href).searchParams.get("sort"), "name");
   parseUrl();
   assert.equal(filteredCompanies().length, 1);
-  assert.match(renderRanking(), /aria-label="Rank 6"/);
+  assert.match(renderRanking(), /aria-label="Rank 5"/);
   assert.match(renderRanking(), /aria-label="Quick view of Gradium"/);
   state.query = "no-such-company-xyz";
   assert.equal(filteredCompanies().length, 0);
@@ -36,8 +36,8 @@ try {
   parseUrl();
   assert.equal(state.region, "all");
   assert.equal(state.productForm, "all");
-  assert.equal(filteredCompanies()[0].id, "fish-audio", "Fish Audio holds the latest reviewed named Seed announcement after TypeSafe AI moved cohorts");
-  assert.equal(filteredCompanies()[0].editorialRank, 5);
+  assert.equal(filteredCompanies()[0].id, "metano", "Metano's 19 November Seed announcement is the latest in this edition");
+  assert.equal(filteredCompanies()[0].editorialRank, 32);
   browser.location.href = "http://top-seed.test/?view=ranking&sort=constructor";
   parseUrl();
   assert.equal(state.sort, "rank");
@@ -62,7 +62,7 @@ try {
   const brief = renderCompanyPreview({ type: "company-preview", companyId: "gradium" });
   assert.match(brief, /role="dialog"/);
   assert.match(brief, /aria-modal="true"/);
-  assert.match(brief, /Rank 6/);
+  assert.match(brief, /Rank 5/);
   assert.match(brief, /\$100M/);
   assert.match(brief, /href="\/companies\/gradium\/"/);
   assert.match(brief, /Original source/);

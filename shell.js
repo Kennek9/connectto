@@ -1,4 +1,4 @@
-import { AS_OF, REFRESH_DATE, formatDate, searchIcon } from "./shared.js";
+import { AS_OF, formatDate, searchIcon } from "./shared.js";
 import { state } from "./state.js";
 
 const viewUrl = (view, params = {}) => `?${new URLSearchParams({ view, ...params })}`;
@@ -12,7 +12,7 @@ export function renderHeader() {
         <a id="search-trigger" class="nav-link nav-search ${state.view === "search" ? "is-active" : ""}" href="${viewUrl("search")}" aria-label="Search companies">${searchIcon()}<span>Search</span><kbd aria-hidden="true">⌘ K</kbd></a>
         <a class="nav-link nav-method ${state.view === "methodology" ? "is-active" : ""}" href="${viewUrl("methodology")}">Method</a>
       </nav>
-      <p class="header-edition">Edition <time datetime="${AS_OF}">${formatDate(AS_OF)}</time><span>Evidence checked ${formatDate(REFRESH_DATE)}</span></p>
+      <p class="header-edition">Edition <time datetime="${AS_OF}">${formatDate(AS_OF)}</time><span>Source check dates vary</span></p>
     </div>
   </header>`;
 }

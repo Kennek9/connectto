@@ -71,29 +71,36 @@ const ADDITIONAL_EVENTS = {
   },
 };
 
-export function adaptEditionCandidate(record, adaptCompany) {
-  const fundingSource = source(record.fundingUrl, record.relationship, record.date, record.fundingState || "Direct");
-  const productSource = source(record.productUrl, record.productUrl === record.fundingUrl ? record.relationship : "Company product material", null);
-  const founderEvidence = source(record.founderUrl || record.fundingUrl, record.founderUrl ? "Company or investor team material" : record.relationship);
+export function adaptEditionCandidate(record, adaptCompany, reviewedAt = EDITION_DATE) {
+  const candidateSource = (href, relationship, date = null, status = "Direct") => ({ ...source(href, relationship, date, status), lastChecked: reviewedAt });
+  const fundingSource = candidateSource(record.fundingUrl, record.relationship, record.date, record.fundingState || "Direct");
+  const productSource = candidateSource(record.productUrl, record.productUrl === record.fundingUrl ? record.relationship : "Company product material", null);
+  const founderEvidence = candidateSource(record.founderUrl || record.fundingUrl, record.founderRelationship || (record.founderUrl ? "Company or investor team material" : record.relationship), null, record.founderState || "Direct");
   const raw = {
     id: record.id, name: record.name, website: record.website, summary: record.summary,
     marketCategoryLabel: record.category, region: record.region, hq: record.hq, productForm: record.productForm,
-    founders: { names: record.founders, source: founderEvidence, evidenceState: "Direct" },
+    founders: { names: record.founders, source: founderEvidence, evidenceState: founderEvidence.evidenceState },
     latestRound: { amount: record.amount, round: record.round, stage: record.round, eventDate: record.date, publishedAt: record.date, source: fundingSource, sourceStatus: record.fundingState || "Direct", note: record.dateNote || "Date shown is the financing announcement date." },
-    sources: [fundingSource, productSource, founderEvidence], signals: [], lastReviewed: EDITION_DATE,
+    sources: [fundingSource, productSource, founderEvidence], signals: [], lastReviewed: reviewedAt,
   };
-  const company = adaptCompany({ cohort: record.stageId, cutoffDate: EDITION_DATE, sourceRecord: raw, editorialRank: null });
+  const company = adaptCompany({ cohort: record.stageId, cutoffDate: reviewedAt, sourceRecord: raw, editorialRank: null });
   company.profile = { ...company.profile, whoItServes: record.audience, products: record.products, currentSource: productSource };
   company.audience = record.audience;
   company.products = record.products;
   company.currentStage = LABELS[record.stageId];
-  company.companyDetails.research.business.facts = [{ label: "Product and use case", title: record.name, detail: record.detail, source: productSource, evidenceState: "Direct", lastReviewed: EDITION_DATE }];
+  company.companyDetails.research.business.facts = [{ label: "Product and use case", title: record.name, detail: record.detail, source: productSource, evidenceState: "Direct", lastReviewed: reviewedAt }];
   company.companyDetails.research.capital.totalDisclosed = record.total || "Not publicly observed";
+  if (record.leadInvestor) company.companyDetails.research.capital.leadInvestor = record.leadInvestor;
+  if (record.investors?.length) company.companyDetails.research.capital.notableBackers = record.investors;
+  if (record.leadInvestor || record.investors?.length) {
+    company.companyDetails.research.network.connections.investors = [record.leadInvestor, ...(record.investors || [])].filter(Boolean)
+      .map(title => ({ title, date: record.date, evidenceState: fundingSource.evidenceState, source: fundingSource }));
+  }
   company.profile.funding.totalDisclosed = record.total || "Not publicly observed";
   company.events[0].detail = `${record.amount} ${record.round}. ${record.dateNote || "Financing announcement date shown."}`;
-  company.events[0].lastReviewed = EDITION_DATE;
+  company.events[0].lastReviewed = reviewedAt;
   company.historicalFunding = null;
-  company.refresh = { searchedAt: EDITION_DATE, checkedAt: EDITION_DATE, profileChecked: true, change: null, addedEventCount: 1 };
+  company.refresh = { searchedAt: reviewedAt, checkedAt: reviewedAt, profileChecked: true, change: null, addedEventCount: 1 };
   return company;
 }
 
