@@ -1,4 +1,5 @@
 import { AS_OF, REFRESH_DATE, COMPANIES, arrowIcon, escapeHtml, formatDate, sourceLink } from "../shared.js";
+import { NOVEMBER_COMPANIES } from "../data.js";
 import { companyUrl } from "../state.js";
 
 const TRUST_NAV = [["methodology", "Methodology"], ["evidence-policy", "Evidence policy"], ["corrections", "Corrections"], ["about", "About"]];
@@ -10,8 +11,8 @@ const TRUST_CONTENT = {
       ["Eligibility", "An identifiable, independently operating company with AI central to its product and at least one reliable public source."],
       ["Financing stage", "Stage follows an explicitly named institutional equity round. Pre-seed is grouped with Seed. Debt, grants and unnamed strategic investments do not advance the stage."],
       ["Ranking", "Editors consider market relevance, product and technology, adoption, team and resources, and recent progress. The order is a qualitative judgment, not a numerical score. This edition retains the previous order where reviewed changes did not justify a different placement; source coverage varies by company."],
-      ["Publication", `The current ranking edition is dated ${formatDate(AS_OF)}. Each stage contains 50 selected companies. Confirmed stage changes move companies to the corresponding cohort; public, acquired and unresolved records are excluded. The 22 August edition remains available unchanged.`],
-      ["Coverage", `This edition tracks ${COMPANIES.length} records: the previous 213 candidates and fourteen additions. ${COMPANIES.filter(company => company.selected).length} are selected, ${COMPANIES.filter(company => company.selectionStatus === "alternate").length} are alternates, and ${COMPANIES.filter(company => company.selectionStatus === "excluded").length} are excluded. Search and source checks vary by record; this is not a complete global census.`],
+      ["Publication", `The current ranking edition is dated ${formatDate(AS_OF)}. Each stage contains 50 selected companies. Confirmed stage changes move companies to the corresponding cohort; public, acquired and unresolved records are excluded. The August, October and 23 November editions remain available unchanged.`],
+      ["Coverage", `This edition tracks ${COMPANIES.length} records: the previous ${NOVEMBER_COMPANIES.length} records and ${COMPANIES.length - NOVEMBER_COMPANIES.length} additions. ${COMPANIES.filter(company => company.selected).length} are selected, ${COMPANIES.filter(company => company.selectionStatus === "alternate").length} are alternates, and ${COMPANIES.filter(company => company.selectionStatus === "excluded").length} are excluded. Search and source checks vary by record; this is not a complete global census.`],
     ],
   },
   "evidence-policy": {

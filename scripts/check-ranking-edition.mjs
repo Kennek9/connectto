@@ -1,13 +1,16 @@
 import assert from "node:assert/strict";
-import { AS_OF, COMPANIES, COMPANY_BY_ID, OCTOBER_COMPANIES, SNAPSHOT_COMPANIES, STAGE_ORDER, disclosedMillions } from "../data.js";
+import { AS_OF as CURRENT_AS_OF, COMPANIES as CURRENT_COMPANIES, COMPANY_BY_ID as CURRENT_COMPANY_BY_ID, NOVEMBER_COMPANIES as COMPANIES, OCTOBER_COMPANIES, SNAPSHOT_COMPANIES, STAGE_ORDER, disclosedMillions } from "../data.js";
 import { rankedCompanies, rankFor } from "../shared.js";
 import { companySources } from "../evidence.js";
 import { state, parseUrl } from "../state.js";
 import { renderRanking } from "../pages/ranking.js";
 import { renderArchive } from "../pages/archive.js";
 import { renderCompany, renderRankAuditDrawer, renderSignals } from "../pages/company-signals-search.js";
+import { renderTrustPage } from "../pages/trust.js";
 
-assert.equal(AS_OF, "2026-11-23");
+const AS_OF = "2026-11-23";
+const COMPANY_BY_ID = Object.fromEntries(COMPANIES.map(company => [company.id, company]));
+assert.equal(CURRENT_AS_OF, "2026-11-29");
 assert.equal(COMPANIES.length, 227, "Retain the October candidates and add fourteen reviewed companies");
 assert.equal(COMPANIES.filter(company => company.selected).length, 200);
 assert.equal(COMPANIES.filter(company => company.selectionStatus === "alternate").length, 14);
@@ -24,7 +27,7 @@ for (const stage of STAGE_ORDER.filter(stage => stage.open)) {
   state.category = "all";
   state.visibleCount = 50;
   const html = renderRanking();
-  assert.match(html, /10 Oct 2026/);
+  assert.match(html, /23 Nov 2026/);
   assert.equal((html.match(/class="ranking-row"/g) || []).length, 50);
 }
 for (const company of COMPANIES) {
@@ -108,15 +111,15 @@ state.lens = "capital";
 const corrected = renderCompany();
 assert.match(corrected, /\$40M extension/);
 assert.match(corrected, /\$125M/);
-state.companyId = "different";
+state.companyId = "embo";
 assert.match(renderCompany(), /First appearance/);
-assert.match(renderRankAuditDrawer({ type: "rank", companyId: "different" }), /Supporting evidence/);
+assert.match(renderRankAuditDrawer({ type: "rank", companyId: "embo" }), /Supporting evidence/);
 assert.doesNotMatch(renderCompany(), /rank null|rank undefined/i);
 state.companyId = "xtend";
 assert.match(renderCompany(), /NYSE/);
 state.companyId = "boltz";
-assert.match(renderCompany(), /view=archive&amp;stage=seed&amp;edition=2026-10-10#archive-boltz|view=archive&stage=seed&edition=2026-10-10#archive-boltz/);
-state.companyId = "cellbyte";
+assert.match(renderCompany(), /view=archive&amp;stage=series-a&amp;edition=2026-11-23#archive-boltz|view=archive&stage=series-a&edition=2026-11-23#archive-boltz/);
+state.companyId = "slingshot-ai";
 assert.match(renderCompany(), /Not ranked in the previous edition/);
 state.stage = "seed";
 const archive = renderArchive();
@@ -131,6 +134,49 @@ assert.match(octoberArchive, /10 Oct 2026/);
 assert.match(octoberArchive, /id="archive-gradium"/);
 assert.doesNotMatch(octoberArchive, /id="archive-different"/);
 assert.equal((octoberArchive.match(/class="archive-entry"/g) || []).length, 50);
+state.archiveEdition = "2026-11-23";
+const novemberArchive = renderArchive();
+assert.match(novemberArchive, /23 Nov 2026/);
+assert.match(novemberArchive, /id="archive-different"/);
+assert.doesNotMatch(novemberArchive, /id="archive-embo"/);
+assert.equal((novemberArchive.match(/class="archive-entry"/g) || []).length, 50);
+
+assert.equal(CURRENT_COMPANIES.length, 232);
+assert.equal(CURRENT_COMPANIES.filter(company => company.selected).length, 200);
+assert.equal(new Set(CURRENT_COMPANIES.map(company => company.id)).size, CURRENT_COMPANIES.length);
+assert.equal(new Set(CURRENT_COMPANIES.map(company => company.domain)).size, CURRENT_COMPANIES.length);
+for (const company of CURRENT_COMPANIES) {
+  assert.equal(company.rankingReview.date, CURRENT_AS_OF);
+  assert.ok(company.rankingReview.rationale.length > 50);
+  const sources = new Set(companySources(company).map(source => source.href));
+  for (const evidence of company.rankingReview.evidence) {
+    assert.ok(sources.has(new URL(evidence.href).href), `${company.id}: current ranking evidence is absent from source library`);
+    assert.ok(!evidence.publicationDate || evidence.publicationDate <= CURRENT_AS_OF);
+  }
+  assert.ok(company.events.every(event => event.date && event.date <= CURRENT_AS_OF));
+  assert.equal(new Set(company.events.map(event => event.id)).size, company.events.length);
+  const previous = COMPANIES.find(record => record.id === company.id && record.selected);
+  assert.equal(company.historicalRanking?.rank || null, previous?.editorialRank || null);
+  if (previous) assert.equal(company.historicalRanking.date, AS_OF);
+}
+for (const [id, stage] of [["embo", "seed"], ["lute", "seed"], ["alecto", "seed"], ["dante-security", "seed"], ["zipher", "series-a"]]) {
+  assert.equal(CURRENT_COMPANY_BY_ID[id].stageId, stage);
+  assert.ok(CURRENT_COMPANY_BY_ID[id].selected);
+  assert.ok(CURRENT_COMPANY_BY_ID[id].funding.source.href);
+}
+assert.equal(CURRENT_COMPANY_BY_ID.corridor.selectionStatus, "excluded");
+assert.equal(CURRENT_COMPANY_BY_ID.corridor.exclusionReason, "acquired");
+assert.equal(CURRENT_COMPANY_BY_ID.corridor.historicalRanking.rank, 42);
+assert.equal(CURRENT_COMPANY_BY_ID["fiddler-ai"].selectionStatus, "selected");
+assert.match(CURRENT_COMPANY_BY_ID["fiddler-ai"].currentIndependentStatus.evidence, /not say the deal has closed/);
+assert.equal(CURRENT_COMPANY_BY_ID["together-ai"].historicalRanking.rank, 2);
+assert.equal(CURRENT_COMPANY_BY_ID["together-ai"].editorialRank, 4);
+assert.ok(CURRENT_COMPANY_BY_ID["together-ai"].events.some(event => event.title.includes("prompt-sample security incident")));
+assert.equal(disclosedMillions(CURRENT_COMPANY_BY_ID.lute.funding.amount), null, "Combined pre-seed and Seed must not be counted as the Seed tranche");
+assert.equal(CURRENT_COMPANY_BY_ID.zipher.funding.amount, "$45M", "The Series A amount must not include the prior Seed");
+assert.match(CURRENT_COMPANY_BY_ID.toma.companyDetails.research.business.conclusion, /not confirmed/);
+assert.ok(CURRENT_COMPANY_BY_ID["sakana-ai"].events.some(event => event.title.includes("Namazu Small")));
+assert.match(renderTrustPage("methodology"), /232 records: the previous 227 records and 5 additions/);
 
 const originalWindow = globalThis.window;
 try {
@@ -145,8 +191,11 @@ try {
   globalThis.window.location.href = "http://top-seed.test/editions/2026-10-10/?view=archive&edition=2026-08-22";
   parseUrl();
   assert.equal(state.archiveEdition, "2026-08-22", "An explicit archive selection overrides the starting path");
+  globalThis.window.location.href = "http://top-seed.test/editions/2026-11-23/";
+  parseUrl();
+  assert.equal(state.archiveEdition, "2026-11-23");
 } finally {
   if (originalWindow === undefined) delete globalThis.window;
   else globalThis.window = originalWindow;
 }
-console.log("Ranking edition passed: 4 × 50, 227 decisions, migrations, exclusions, both historical editions and old signal links.");
+console.log("Ranking editions passed: 4 × 50, 232 current decisions, prior decisions, exclusions, three historical editions and old signal links.");

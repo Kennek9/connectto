@@ -1,5 +1,5 @@
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
-import { COMPANIES, AS_OF, REFRESH_DATE, SNAPSHOT_COMPANIES, HISTORICAL_AS_OF, OCTOBER_COMPANIES, PREVIOUS_AS_OF, STAGE_ORDER } from "../data.js";
+import { COMPANIES, AS_OF, REFRESH_DATE, SNAPSHOT_COMPANIES, HISTORICAL_AS_OF, OCTOBER_AS_OF, OCTOBER_COMPANIES, PREVIOUS_AS_OF, NOVEMBER_COMPANIES, STAGE_ORDER } from "../data.js";
 import { companySources } from "../evidence.js";
 import { state } from "../state.js";
 import { renderCompany } from "../pages/company-signals-search.js";
@@ -10,7 +10,7 @@ import { escapeHtml } from "../shared.js";
 
 await rm("dist", { recursive: true, force: true });
 await mkdir("dist", { recursive: true });
-for (const file of ["tokens.css", "app.js", "router.js", "state.js", "shared.js", "shell.js", "data.js", "edition.js", "edition-candidates.js", "ranking-edition.js", "november-edition.js", "canonical-data.js", "seed-top20-research.js", "evidence.js", "source-access.js", "refresh.js", "refreshed-profiles.js", "reviewed-updates.js", "favicon.svg", "editorial.css"]) {
+for (const file of ["tokens.css", "app.js", "router.js", "state.js", "shared.js", "shell.js", "data.js", "edition.js", "edition-candidates.js", "ranking-edition.js", "november-edition.js", "late-november-edition.js", "canonical-data.js", "seed-top20-research.js", "evidence.js", "source-access.js", "refresh.js", "refreshed-profiles.js", "reviewed-updates.js", "favicon.svg", "editorial.css"]) {
   await cp(file, `dist/${file}`);
 }
 const html = await readFile("index.html", "utf8");
@@ -48,10 +48,12 @@ state.view = "archive";
 state.stage = "seed";
 state.archiveEdition = HISTORICAL_AS_OF;
 await writeFile(`dist/editions/${HISTORICAL_AS_OF}/index.html`, documentFor(renderArchive(), { title: `Top Seed · Archived edition ${HISTORICAL_AS_OF}`, description: "Original ranking order and evidence, preserved for comparison.", depth: "../../" }));
-await mkdir(`dist/editions/${PREVIOUS_AS_OF}`, { recursive: true });
-await writeFile(`dist/editions/${PREVIOUS_AS_OF}/evidence.json`, JSON.stringify({ date: PREVIOUS_AS_OF, companies: OCTOBER_COMPANIES }, null, 2) + "\n");
-state.archiveEdition = PREVIOUS_AS_OF;
-await writeFile(`dist/editions/${PREVIOUS_AS_OF}/index.html`, documentFor(renderArchive(), { title: `Top Seed · Archived edition ${PREVIOUS_AS_OF}`, description: "Original ranking order and evidence, preserved for comparison.", depth: "../../" }));
+for (const [date, companies] of [[OCTOBER_AS_OF, OCTOBER_COMPANIES], [PREVIOUS_AS_OF, NOVEMBER_COMPANIES]]) {
+  await mkdir(`dist/editions/${date}`, { recursive: true });
+  await writeFile(`dist/editions/${date}/evidence.json`, JSON.stringify({ date, companies }, null, 2) + "\n");
+  state.archiveEdition = date;
+  await writeFile(`dist/editions/${date}/index.html`, documentFor(renderArchive(), { title: `Top Seed · Archived edition ${date}`, description: "Original ranking order and evidence, preserved for comparison.", depth: "../../" }));
+}
 await writeFile(`dist/evidence/ranking-${AS_OF}.json`, JSON.stringify({ date: AS_OF, stages: STAGE_ORDER.filter(stage => stage.open), decisions: COMPANIES.map(company => ({ id: company.id, name: company.name, stage: company.currentStage, rank: company.editorialRank, historicalRanking: company.historicalRanking, ...company.rankingReview })) }, null, 2) + "\n");
 await cp("pages", "dist/pages", { recursive: true });
 await cp("assets", "dist/assets", { recursive: true });
