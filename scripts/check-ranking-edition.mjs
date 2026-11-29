@@ -174,6 +174,7 @@ assert.equal(CURRENT_COMPANY_BY_ID["together-ai"].editorialRank, 4);
 assert.ok(CURRENT_COMPANY_BY_ID["together-ai"].events.some(event => event.title.includes("prompt-sample security incident")));
 assert.equal(disclosedMillions(CURRENT_COMPANY_BY_ID.lute.funding.amount), null, "Combined pre-seed and Seed must not be counted as the Seed tranche");
 assert.equal(CURRENT_COMPANY_BY_ID.zipher.funding.amount, "$45M", "The Series A amount must not include the prior Seed");
+assert.ok(CURRENT_COMPANY_BY_ID.embo.rankingReview.evidence.some(source => source.claim.includes("financing") && source.publicationDate === "2026-11-23"), "A shared product source must retain the financing claim and announcement date");
 assert.match(CURRENT_COMPANY_BY_ID.toma.companyDetails.research.business.conclusion, /not confirmed/);
 assert.ok(CURRENT_COMPANY_BY_ID["sakana-ai"].events.some(event => event.title.includes("Namazu Small")));
 assert.match(renderTrustPage("methodology"), /232 records: the previous 227 records and 5 additions/);

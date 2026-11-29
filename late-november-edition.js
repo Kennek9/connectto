@@ -177,8 +177,8 @@ export function applyLateNovemberEdition(previousCompanies, newCandidates) {
     company.rankRationale = rationale;
     company.whySelected = rationale;
     const evidence = company.rankingReview?.evidence || [
-      { ...company.funding.source, claim: `${company.name} financing` },
-      { ...company.profile.currentSource, claim: `${company.name} product and use case` },
+      { ...company.funding.source, claim: `${company.name} financing${company.profile.currentSource.href === company.funding.source.href ? " and product" : ""}` },
+      ...(company.profile.currentSource.href === company.funding.source.href ? [] : [{ ...company.profile.currentSource, claim: `${company.name} product and use case` }]),
     ];
     const updates = addedSources.get(company.id) || [];
     if (company.id === "toma") updates.push({ ...tomaSource, claim: "Current website and conflicting earlier profile" });
