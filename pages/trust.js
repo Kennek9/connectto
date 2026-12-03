@@ -1,5 +1,5 @@
 import { AS_OF, REFRESH_DATE, COMPANIES, arrowIcon, escapeHtml, formatDate, sourceLink } from "../shared.js";
-import { NOVEMBER_COMPANIES } from "../data.js";
+import { LATE_NOVEMBER_COMPANIES } from "../data.js";
 import { companyUrl } from "../state.js";
 
 const TRUST_NAV = [["methodology", "Methodology"], ["evidence-policy", "Evidence policy"], ["corrections", "Corrections"], ["about", "About"]];
@@ -11,8 +11,8 @@ const TRUST_CONTENT = {
       ["Eligibility", "An identifiable, independently operating company with AI central to its product and at least one reliable public source."],
       ["Financing stage", "Stage follows an explicitly named institutional equity round. Pre-seed is grouped with Seed. Debt, grants and unnamed strategic investments do not advance the stage."],
       ["Ranking", "Editors consider market relevance, product and technology, adoption, team and resources, and recent progress. The order is a qualitative judgment, not a numerical score. This edition retains the previous order where reviewed changes did not justify a different placement; source coverage varies by company."],
-      ["Publication", `The current ranking edition is dated ${formatDate(AS_OF)}. Each stage contains 50 selected companies. Confirmed stage changes move companies to the corresponding cohort; public, acquired and unresolved records are excluded. The August, October and 23 November editions remain available unchanged.`],
-      ["Coverage", `This edition tracks ${COMPANIES.length} records: the previous ${NOVEMBER_COMPANIES.length} records and ${COMPANIES.length - NOVEMBER_COMPANIES.length} additions. ${COMPANIES.filter(company => company.selected).length} are selected, ${COMPANIES.filter(company => company.selectionStatus === "alternate").length} are alternates, and ${COMPANIES.filter(company => company.selectionStatus === "excluded").length} are excluded. Search and source checks vary by record; this is not a complete global census.`],
+      ["Publication", `The current ranking edition is dated ${formatDate(AS_OF)}. Each stage contains 50 selected companies. Confirmed stage changes move companies to the corresponding cohort; public, acquired and unresolved records are excluded. The August, October, 23 November and 29 November editions remain available unchanged.`],
+      ["Coverage", `This edition tracks ${COMPANIES.length} records: the previous ${LATE_NOVEMBER_COMPANIES.length} records and ${COMPANIES.length - LATE_NOVEMBER_COMPANIES.length} additions. ${COMPANIES.filter(company => company.selected).length} are selected, ${COMPANIES.filter(company => company.selectionStatus === "alternate").length} are alternates, and ${COMPANIES.filter(company => company.selectionStatus === "excluded").length} are excluded. Search and source checks vary by record; this is not a complete global census.`],
     ],
   },
   "evidence-policy": {
@@ -48,7 +48,7 @@ function correctionHistory() {
   const changed = COMPANIES.filter(company => company.rankingCorrection || company.refresh?.change || company.refresh?.profileChange);
   return `<section class="company-section correction-history"><p class="correction-count">${changed.length} changes</p>${changed.map(company => {
     const change = company.rankingCorrection || company.refresh.change || company.refresh.profileChange;
-    const label = company.rankingCorrection ? "Financing correction" : company.exclusionReason === "public" ? "Public listing" : company.recordStatus === "archived" ? "Acquired" : ["under-review", "stage-conflict"].includes(company.recordStatus) ? "Eligibility under review" : company.historicalRanking && company.historicalRanking.stage !== company.currentStage ? `${company.historicalRanking.stage} → ${company.currentStage}` : "Profile updated";
+    const label = company.rankingCorrection ? "Financing correction" : company.exclusionReason === "public" ? "Public listing" : company.exclusionReason === "shutting-down" ? "Shutdown announced" : company.recordStatus === "archived" ? "Acquired" : ["under-review", "stage-conflict"].includes(company.recordStatus) ? "Eligibility under review" : company.historicalRanking && company.historicalRanking.stage !== company.currentStage ? `${company.historicalRanking.stage} → ${company.currentStage}` : "Profile updated";
     return `<article class="detail-fact"><div class="detail-fact-meta"><span>${escapeHtml(label)}</span></div><h3><a href="${companyUrl(company)}">${escapeHtml(company.name)}</a></h3><p>${escapeHtml(change.note)}</p>${sourceLink(change.source, "Original source")}</article>`;
   }).join("")}</section>`;
 }

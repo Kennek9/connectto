@@ -8,10 +8,12 @@ import { EDITION_DATE, applyEdition, adaptEditionCandidate, editionStages } from
 import { EDITION_CANDIDATES } from "./edition-candidates.js";
 import { INITIAL_REVIEW_DATE, NOVEMBER_DATE, PREVIOUS_EDITION_DATE, NOVEMBER_CANDIDATES, applyNovemberEdition } from "./november-edition.js";
 import { CURRENT_EDITION_DATE, LATE_NOVEMBER_CANDIDATES, applyLateNovemberEdition } from "./late-november-edition.js";
+import { DECEMBER_EDITION_DATE, DECEMBER_CANDIDATES, applyDecemberEdition } from "./december-edition.js";
 export const HISTORICAL_AS_OF = CANONICAL_AS_OF;
 export const OCTOBER_AS_OF = PREVIOUS_EDITION_DATE;
-export const PREVIOUS_AS_OF = NOVEMBER_DATE;
-export const AS_OF = CURRENT_EDITION_DATE;
+export const NOVEMBER_AS_OF = NOVEMBER_DATE;
+export const PREVIOUS_AS_OF = CURRENT_EDITION_DATE;
+export const AS_OF = DECEMBER_EDITION_DATE;
 export { COHORT_METADATA, ENRICHED_SEED_IDS };
 
 const cohortById = new Map(COHORT_METADATA.map((cohort) => [cohort.id, cohort]));
@@ -437,7 +439,8 @@ const snapshotById = new Map(SNAPSHOT_COMPANIES.map(company => [company.id, comp
 export const OCTOBER_COMPANIES = [...REFRESHED_COMPANIES, ...EDITION_CANDIDATES.map(record => adaptEditionCandidate(record, adaptCompany))]
   .map(company => applyEdition(company, snapshotById.get(company.id)));
 export const NOVEMBER_COMPANIES = applyNovemberEdition(OCTOBER_COMPANIES, NOVEMBER_CANDIDATES.map(record => adaptEditionCandidate(record, adaptCompany, record.reviewedAt || INITIAL_REVIEW_DATE)));
-export const COMPANIES = applyLateNovemberEdition(NOVEMBER_COMPANIES, LATE_NOVEMBER_CANDIDATES.map(record => adaptEditionCandidate(record, adaptCompany, CURRENT_EDITION_DATE)));
+export const LATE_NOVEMBER_COMPANIES = applyLateNovemberEdition(NOVEMBER_COMPANIES, LATE_NOVEMBER_CANDIDATES.map(record => adaptEditionCandidate(record, adaptCompany, CURRENT_EDITION_DATE)));
+export const COMPANIES = applyDecemberEdition(LATE_NOVEMBER_COMPANIES, DECEMBER_CANDIDATES.map(record => adaptEditionCandidate(record, adaptCompany, DECEMBER_EDITION_DATE)));
 export const STAGE_ORDER = [...editionStages(COMPANIES).map(stage => ({
   ...stage, cutoffDate: AS_OF,
   poolNote: "This edition reviews the previous candidate set and newly discovered candidates. It is not a census of all eligible AI companies.",

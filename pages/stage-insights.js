@@ -56,6 +56,7 @@ export function editionChanges(stageId) {
   const left = COMPANIES.filter((company) => company.historicalRanking?.stageId === stageId && !current.includes(company));
   const exitReason = (company) => company.selected && company.stageId !== stageId ? `Moved to ${company.stage} #${company.editorialRank}`
     : company.exclusionReason === "public" ? "Public company"
+    : company.exclusionReason === "shutting-down" ? "Shutdown announced"
     : company.recordStatus === "archived" ? "Acquired"
     : company.recordStatus === "stage-changed" ? `Now ${company.currentStage}`
     : company.recordStatus === "stage-conflict" ? "Stage evidence conflicts"

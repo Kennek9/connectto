@@ -76,12 +76,12 @@ export function signalUrl(company, eventItem) {
 export function parseUrl() {
   const url = new URL(window.location.href);
   const pathCompany = url.pathname.match(/\/companies\/([^/]+)\/(?:index\.html)?$/)?.[1];
-  const archivedPath = url.pathname.match(/\/editions\/(2026-08-22|2026-10-10|2026-11-23)\//)?.[1];
+  const archivedPath = url.pathname.match(/\/editions\/(2026-08-22|2026-10-10|2026-11-23|2026-11-29)\//)?.[1];
   const requestedView = url.searchParams.get("view") || (pathCompany ? "company" : archivedPath ? "archive" : null);
   const requestedStage = url.searchParams.get("stage");
   state.view = PUBLIC_VIEW_IDS.includes(requestedView) ? requestedView : "ranking";
   const requestedEdition = url.searchParams.get("edition") || archivedPath;
-  state.archiveEdition = ["2026-08-22", "2026-10-10", "2026-11-23"].includes(requestedEdition) ? requestedEdition : "2026-08-22";
+  state.archiveEdition = ["2026-08-22", "2026-10-10", "2026-11-23", "2026-11-29"].includes(requestedEdition) ? requestedEdition : "2026-08-22";
   state.stage = isPublicStage(requestedStage) ? requestedStage : "seed";
   state.query = url.searchParams.get("q") || "";
   state.category = CATEGORY_OPTIONS.includes(url.searchParams.get("category")) ? url.searchParams.get("category") : "all";

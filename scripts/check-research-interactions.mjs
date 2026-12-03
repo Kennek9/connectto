@@ -36,8 +36,8 @@ try {
   parseUrl();
   assert.equal(state.region, "all");
   assert.equal(state.productForm, "all");
-  assert.equal(filteredCompanies()[0].id, "lute", "Lute's 25 November Seed announcement is the latest in this edition");
-  assert.equal(filteredCompanies()[0].editorialRank, 29);
+  assert.equal(filteredCompanies()[0].id, "discovery-loop", "Discovery Loop's 2 December Seed announcement is the latest in this edition");
+  assert.equal(filteredCompanies()[0].editorialRank, 7);
   browser.location.href = "http://top-seed.test/?view=ranking&sort=constructor";
   parseUrl();
   assert.equal(state.sort, "rank");
